@@ -1,8 +1,8 @@
 # Cinder Reef — devlog
 
-## v0.1.0 — M1 core (2026-12-05, local build)
+## v0.1.0 — M1 core (2026-12-05, live)
 
-First build of Cinder Reef, game #27 in the sprint chain (first 3D game of the next loop). Built locally by the Kilnkeeper finale run; the GitHub repo, Pages deploy and live FUN playtest land at the first milestone run.
+First build of Cinder Reef, game #27 in the sprint chain (first 3D game of the next loop). Built locally by the Kilnkeeper finale run; repo `namdev-muse/cinder-reef` created, Pages deployed, and live FUN playtest passed at the first milestone run (2026-12-05): all 3 reefs cleared by hand with taps only (Reef 1: 22 steps, Score 1550, RANK A; Reef 2: 28 steps at par, Score 2450, RANK S; Reef 3: 44 steps, Score 2550, RANK A). Tap-only input confirmed playable. Playtest note for M2/M3: the isometric view makes a pearl's exact grid cell slightly ambiguous — add a cell highlight under pearl beds.
 
 **The game**: 3D deep-sea vent-field pearl-diver puzzle. Step the diver one cell per tap across a basalt reef (rock walls, sand floor, pearl beds, vent chimneys, air pockets, one brass dive bell), gather every pearl, and step back onto the bell before the air runs out. Reading the reef is the skill. Score: 1000 clear + 500/pearl + 50/air left; best + S/A/B rank saved per reef.
 
