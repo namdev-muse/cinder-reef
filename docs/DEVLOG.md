@@ -1,5 +1,13 @@
 # Cinder Reef — devlog
 
+## v0.2.2 — Reef 12 legibility pass (2026-12-05, live; M2 gate re-test)
+
+The v0.2.1 re-playtest left one reef unreadable: Reef 12's NE pearl is reached up a single-cell east column (wall west, border east) where the diver was occluded and floor vs wall-top read ambiguous — solver par 66 says solvable, hands said unreadable. v0.2.2 changes only presentation, never the sim (pars, budgets and bot gates untouched — smoke 182/182, bot all gates): basalt walls between the camera and the diver fade to 15% (cutaway, asserted live via `feel().fadedWalls`), a pulsing brass ring marks the diver's own cell, faint floor grid lines make columns countable, the camera steepens further on reefs ≥15 cells wide, and the dive bell fades while the diver stands in it at spawn. Reef 12 start/east-column/top-row screenshots inspected by eye: the east slot and top row now read. Live re-playtest of Reef 12 decides the M2 spread gate.
+
+## v0.2.1 — M2 readability patch (2026-12-05, live; spread gate held)
+
+The v0.2.0 live playtest cleared Reef 4 (FUN GO) but not Reefs 9/12 — tall basalt cubes occluded corridor floors and pearl pockets. v0.2.1 lowers the ridges, steepens the camera, raises air on reefs 9–12 to par+15 (anti-slop gates re-verified: random 0/50, greedy still fails), and clears stale toasts on end screens. Re-playtest on live v0.2.1: Reef 6 cleared at par (Score 3450, RANK S, FUN GO) and Reef 9 cleared in two independent sessions (48–54 steps, RANK S/A, FUN GO) — the occlusion fix works. Reef 12 still not cleared in 3 attempts (best 5/6 pearls): the NE pearl's entry up the single-cell east column is hard to read in 3D (diver occluded, floor vs wall-top ambiguous), even though the solver certifies par 66 — readability, not solvability. M2's spread gate stays held; a wall-cutaway / east-column legibility pass + re-playtest is next. No v1.0.0 until the spread plays fun by hand.
+
 ## v0.2.0 — M2 reef craft (2026-12-05, live)
 
 Twelve reefs now, solver pars strictly increasing (14/28/36/38/40/42/44/46/48/56/60/66, budgets par+9). The nine new reefs each carry their own identity — chimney fields, a long vent crossing, dead-end alcoves, a silt maze, terraced stairs, a basalt spiral, pocket nooks, the black-smoker field, and the six-pearl Cinder Throne — and plant the M4 depth-system seeds (cold vent chimneys, sealed air-pocket nooks) while the stepping core stays clean. Bot gates hold on all 12: the solver clears each in exactly par; random-step (0/50), greedy nearest-pearl, spam-direction and no-input bots fail everywhere. Also fixed the M1 playtest note: pearl beds now sit on a coral-amber cell marker so the exact grid cell reads in the isometric view.
