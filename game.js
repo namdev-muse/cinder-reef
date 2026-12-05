@@ -1,4 +1,4 @@
-// Cinder Reef v0.1.0 — Three.js presentation layer.
+// Cinder Reef v0.2.0 — Three.js presentation layer.
 // Pure sim lives in physics.js (no DOM, no Three.js). This file owns
 // rendering, input, audio, game feel and the screen stack.
 //
@@ -506,9 +506,18 @@ function buildReefView(reef) {
     pearl.position.y = 0.2;
     pearl.castShadow = true;
     bed.add(pearl);
+    // Cell marker: a coral-amber ring on the sand under the bed so the
+    // pearl's exact grid cell reads in the isometric view (M1 playtest fix).
+    const marker = new THREE.Mesh(
+      new THREE.RingGeometry(0.34, 0.46, 24),
+      new THREE.MeshBasicMaterial({ color: 0xd98a3d, transparent: true, opacity: 0.85, side: THREE.DoubleSide }),
+    );
+    marker.rotation.x = -Math.PI / 2;
+    marker.position.y = 0.02;
+    bed.add(marker);
     bed.position.set(wx, 0, wz);
     reefGroup.add(bed);
-    pearlMeshes.push({ bed, pearl, index: i });
+    pearlMeshes.push({ bed, pearl, marker, index: i });
   });
 
   // Vent chimneys (cold in M1 — seeds for M4 eruptions).
@@ -583,6 +592,7 @@ function syncPearlVisuals() {
   for (const pm of pearlMeshes) {
     const gathered = !!(state.run.gatheredMask & (1 << pm.index));
     pm.pearl.visible = !gathered;
+    if (pm.marker) pm.marker.visible = !gathered;
   }
   if (diverParts) {
     diverParts.netPearls.forEach((p, i) => { p.visible = i < state.run.gatheredCount; });
@@ -711,7 +721,7 @@ function updateMenuLines() {
   const cleared = Object.keys(save.best).length;
   $('menu-best').textContent = cleared > 0
     ? `${cleared} of ${REEFS.length} reefs cleared — best scores saved per reef.`
-    : 'Three reefs to dive. Gather every pearl and surface at the bell.';
+    : 'Twelve reefs to dive. Gather every pearl and surface at the bell.';
 }
 
 function nextUnclearedId() {

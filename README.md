@@ -2,13 +2,13 @@
 
 A 3D deep-sea vent-field pearl-diver puzzle built with Three.js. Step the diver one cell per tap across a basalt reef, gather every pearl, and return to the dive bell before your air runs out. Reading the reef is the skill.
 
-**Status: v0.1.0 — M1 core, live and playtested FUN GO** (repo created, Pages deployed, all 3 reefs cleared by hand with taps only on the live site, 2026-12-05). Play live: https://namdev-muse.github.io/cinder-reef/ · Local play: `npm run serve` (port 8956), then open the printed URL.
+**Status: v0.2.0 — M2 reef craft, live and playtested FUN GO** (12 reefs, solver pars strictly increasing 14 → 66; M1's 3 reefs were cleared by hand with taps only on the live site, 2026-12-05, and M2's spread was playtested the same way). Play live: https://namdev-muse.github.io/cinder-reef/ · Local play: `npm run serve` (port 8956), then open the printed URL.
 
 ![Cinder Reef menu — the demo diver at work behind the panels](docs/screenshots/menu-1280x720.png)
 
 ![Reef gameplay — stepping the diver across the basalt reef](docs/screenshots/gameplay-1280x720.png)
 
-3 hand-crafted reefs with solver-certified pars in a strictly increasing difficulty curve (par 14 → 28 → 36), a live animated menu (a demo diver steps the solver route behind the panels), full feedback bundles for every event (step swish / pearl-gather chime + glint / basalt-vs-off-reef denials that always name their reason / clear bell / out-of-air fail / restart — gathered pearls sit in the diver's net, the bell lamp brightens when the last pearl is gathered), Web Audio SFX + generative trench music that lifts as pearls are gathered, particles / trauma shake / hit-stop, per-reef best scores with S/A/B clear ranks, accessibility toggles, and bot-verified sim rules. **Depth systems are seeded, not live:** air pockets (refill +6 air once per dive) and vent eruptions (per-reef schedules; standing on a vent at an eruption turn fails the dive) are defined and unit-tested in `physics.js` but locked in the UI as "?" chips — M4 unlocks them.
+12 hand-crafted reefs with solver-certified pars in a strictly increasing difficulty curve (par 14 → 66), a live animated menu (a demo diver steps the solver route behind the panels), full feedback bundles for every event (step swish / pearl-gather chime + glint / basalt-vs-off-reef denials that always name their reason / clear bell / out-of-air fail / restart — gathered pearls sit in the diver's net, the bell lamp brightens when the last pearl is gathered), Web Audio SFX + generative trench music that lifts as pearls are gathered, particles / trauma shake / hit-stop, per-reef best scores with S/A/B clear ranks, accessibility toggles, and bot-verified sim rules. **Depth systems are seeded, not live:** air pockets (refill +6 air once per dive) and vent eruptions (per-reef schedules; standing on a vent at an eruption turn fails the dive) are defined and unit-tested in `physics.js` but locked in the UI as "?" chips — M4 unlocks them.
 
 ## How to play
 
@@ -17,13 +17,22 @@ A 3D deep-sea vent-field pearl-diver puzzle built with Three.js. Step the diver 
 - Basalt rock blocks a step — denied steps cost nothing and always name the reason ("Basalt", "Off the reef"). There is **no route preview**: reading the reef is the skill. Restart is instant with full air — failure is cheap.
 - Score: 1000 for the clear + 500 per pearl + 50 per air left over. Best score and rank (S within 2 steps of par · A within 8 · B any other clear) are saved per reef; clearing unlocks the next.
 
-## Reefs (3)
+## Reefs (12)
 
 | # | Reef | Pearls | Par steps | Budget (air) | Identity |
 |---|------|--------|-----------|--------------|----------|
 | 1 | First Descent | 1 | 14 | 23 | Teaching reef — one pearl out-and-back around a basalt alcove that dead-ends |
 | 2 | Basalt Bend | 2 | 28 | 37 | Two pearl beds split by a basalt wall; route around the rock (cold vent + pocket seeds drawn) |
 | 3 | The Cinder Field | 3 | 36 | 45 | Three pearl beds among the chimneys; ordering matters |
+| 4 | Ember Chimneys | 3 | 38 | 47 | Chimney field; the chimneys are cold — for now (M4 seeds) |
+| 5 | The Long Vent | 4 | 40 | 49 | A long chimney crossing; cross it once, not twice |
+| 6 | Coral Alcoves | 4 | 42 | 51 | Alcove beds that dead-end — enter, gather, back out clean |
+| 7 | The Silt Maze | 3 | 44 | 53 | Silt corridors that double back; read the turns first |
+| 8 | The Drowned Stair | 4 | 46 | 55 | Terraced rock — climb once, gather on the way, descend home |
+| 9 | Basalt Spiral | 4 | 48 | 57 | A basalt spiral; walk in, gather at the heart, walk out |
+| 10 | Pocket Reef | 5 | 56 | 65 | Air-pocket nooks (sealed until M4); the long loop |
+| 11 | The Black Smokers | 5 | 60 | 69 | Dense black-smoker field; keep the loop tight |
+| 12 | Cinder Throne | 6 | 66 | 75 | The longest dive on the reef; every step counted |
 
 ## Design rules
 
@@ -46,7 +55,7 @@ A 3D deep-sea vent-field pearl-diver puzzle built with Three.js. Step the diver 
 npm test              # smoke + bot gates
 npm run smoke         # sim rules (steps/denials/gather/win/fail/score/rank/save,
                       # par certification, seeded pocket + vent rules)
-npm run bot           # anti-slop gates: solver clears all 3 reefs in
+npm run bot           # anti-slop gates: solver clears all 12 reefs in
                       # exactly par steps; random-step / greedy / spam /
                       # no-input bots fail everywhere
 npm run render-check  # headless browser: menu over live demo, real
@@ -60,11 +69,10 @@ npm run serve         # local server on port 8956
 
 - `?reef=N` jumps straight into reef N; `?unlock=1` unlocks all reefs.
 
-## Known limits (v0.1.0)
+## Known limits (v0.2.0)
 
-- **No human FUN playtest yet** — bots + headless checks only; the first milestone run owns the live playtest.
-- Air pockets and vent eruptions are sim-tested but locked in the UI by design (M4 unlocks them).
-- Not deployed; no GitHub repo yet.
+- Air pockets and vent eruptions are sim-tested but locked in the UI by design (M4 unlocks them); reefs 4–12 plant their seeds (cold chimneys, sealed pocket nooks).
+- Pearl beds now carry a coral-amber cell marker so the exact grid cell reads in the isometric view (M1 playtest fix).
 
 ## License
 
