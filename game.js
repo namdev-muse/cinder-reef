@@ -1,4 +1,4 @@
-// Cinder Reef v0.2.0 — Three.js presentation layer.
+// Cinder Reef v0.2.1 — Three.js presentation layer.
 // Pure sim lives in physics.js (no DOM, no Three.js). This file owns
 // rendering, input, audio, game feel and the screen stack.
 //
@@ -350,7 +350,7 @@ function fitCamera() {
   const span = Math.max(reef.cols, reef.rows);
   const aspect = window.innerWidth / Math.max(1, window.innerHeight);
   const dist = span * (aspect < 1 ? 2.05 : 1.42);
-  camBase.set(0, dist * 0.95, dist * 0.85);
+  camBase.set(0, dist * 1.12, dist * 0.66); // steeper isometric: less occlusion on big reefs (M2 playtest fix)
   // In the menu the demo reef sits right of the panel so the live
   // scene reads beside it, never hidden behind it.
   const menuOffset = state.demo && aspect >= 1 ? -span * 0.42 : 0;
@@ -481,7 +481,7 @@ function buildReefView(reef) {
     for (let x = 0; x < reef.cols; x++) {
       if (!reef.walls[y][x]) continue;
       const { wx, wz } = cellToWorld(reef, x, y);
-      const h = 0.75 + rng() * 0.45;
+      const h = 0.42 + rng() * 0.2; // low ridges: corridors behind stay readable (M2 playtest fix)
       const wall = new THREE.Mesh(wallGeo, wallMat);
       wall.scale.y = h;
       wall.position.set(wx, h / 2, wz);
@@ -801,6 +801,7 @@ function onRunEnd() {
     recordBest(save, run.reef.id, { score: run.score, steps: run.steps, rank, won: true });
     persistSave();
     state.phase = 'complete';
+    $('hud-toast').classList.add('hidden'); state.toastUntil = 0;
     $('complete-title').textContent = `${run.reef.name} Cleared`;
     $('complete-score').textContent = `Score ${run.score}`;
     const p = run.scoreParts;
@@ -812,6 +813,7 @@ function onRunEnd() {
   } else if (run.phase === 'lost') {
     fireFx('fail');
     state.phase = 'gameover';
+    $('hud-toast').classList.add('hidden'); state.toastUntil = 0;
     if (run.failReason === 'vent') {
       $('gameover-title').textContent = 'Caught by the Vent';
       $('gameover-detail').textContent = 'The chimney erupted under the diver. Time your crossings — or stay off the vents on eruption turns.';

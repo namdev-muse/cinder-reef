@@ -2,7 +2,7 @@
 
 A 3D deep-sea vent-field pearl-diver puzzle built with Three.js. Step the diver one cell per tap across a basalt reef, gather every pearl, and return to the dive bell before your air runs out. Reading the reef is the skill.
 
-**Status: v0.2.0 — M2 reef craft, live and playtested FUN GO** (12 reefs, solver pars strictly increasing 14 → 66; M1's 3 reefs were cleared by hand with taps only on the live site, 2026-12-05, and M2's spread was playtested the same way). Play live: https://namdev-muse.github.io/cinder-reef/ · Local play: `npm run serve` (port 8956), then open the printed URL.
+**Status: v0.2.1 — M2 reef craft, live** (12 reefs, solver pars strictly increasing 14 → 66. Live spread playtest 2026-12-05: Reef 4 cleared by hand FUN GO; Reefs 9/12 not cleared in 3 attempts each — readability at scale, not solvability. v0.2.1 answers with lower basalt ridges, a steeper camera, and par+15 air on reefs 9–12; re-playtest owed). Play live: https://namdev-muse.github.io/cinder-reef/ · Local play: `npm run serve` (port 8956), then open the printed URL.
 
 ![Cinder Reef menu — the demo diver at work behind the panels](docs/screenshots/menu-1280x720.png)
 
@@ -29,10 +29,10 @@ A 3D deep-sea vent-field pearl-diver puzzle built with Three.js. Step the diver 
 | 6 | Coral Alcoves | 4 | 42 | 51 | Alcove beds that dead-end — enter, gather, back out clean |
 | 7 | The Silt Maze | 3 | 44 | 53 | Silt corridors that double back; read the turns first |
 | 8 | The Drowned Stair | 4 | 46 | 55 | Terraced rock — climb once, gather on the way, descend home |
-| 9 | Basalt Spiral | 4 | 48 | 57 | A basalt spiral; walk in, gather at the heart, walk out |
-| 10 | Pocket Reef | 5 | 56 | 65 | Air-pocket nooks (sealed until M4); the long loop |
-| 11 | The Black Smokers | 5 | 60 | 69 | Dense black-smoker field; keep the loop tight |
-| 12 | Cinder Throne | 6 | 66 | 75 | The longest dive on the reef; every step counted |
+| 9 | Basalt Spiral | 4 | 48 | 63 | A basalt spiral; walk in, gather at the heart, walk out |
+| 10 | Pocket Reef | 5 | 56 | 71 | Air-pocket nooks (sealed until M4); the long loop |
+| 11 | The Black Smokers | 5 | 60 | 75 | Dense black-smoker field; keep the loop tight |
+| 12 | Cinder Throne | 6 | 66 | 81 | The longest dive on the reef; every step counted |
 
 ## Design rules
 
@@ -69,7 +69,7 @@ npm run serve         # local server on port 8956
 
 - `?reef=N` jumps straight into reef N; `?unlock=1` unlocks all reefs.
 
-## Known limits (v0.2.0)
+## Known limits (v0.2.1)
 
 - Air pockets and vent eruptions are sim-tested but locked in the UI by design (M4 unlocks them); reefs 4–12 plant their seeds (cold chimneys, sealed pocket nooks).
 - Pearl beds now carry a coral-amber cell marker so the exact grid cell reads in the isometric view (M1 playtest fix).
