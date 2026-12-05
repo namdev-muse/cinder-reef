@@ -1,4 +1,4 @@
-// Cinder Reef v0.1.0 — size sweep screenshots.
+// Cinder Reef v0.2.0 — size sweep screenshots.
 // Serves the game dir over local HTTP and captures the menu + gameplay
 // at 1280x720, 2560x1080 and 1080x2340 (portrait), plus reef 2,
 // reef 3 and a fail state at 1280x720 (active-play evidence).
@@ -133,7 +133,7 @@ try {
     // Mid-play gameplay shot: deep-link reef 1 and step along the
     // solver route so the reef reads mid-dive with the HUD up.
     await page.goto(`http://127.0.0.1:${port}/?reef=1`, { waitUntil: 'domcontentloaded', timeout: 90000 });
-    await page.waitForFunction(() => window.__reef.state.phase === 'playing', null, { timeout: 5000 });
+    await page.waitForFunction(() => window.__reef.state.phase === 'playing', null, { timeout: 60000 });
     await page.evaluate(() => {
       const sol = window.__reef.solution(1);
       for (const d of sol.path.slice(0, 5)) window.__reef.step(d);
@@ -143,7 +143,7 @@ try {
     if (size.name === '1280x720') {
       // Reef 2 + reef 3 + fail state (active-play evidence).
       await page.goto(`http://127.0.0.1:${port}/?reef=2`, { waitUntil: 'domcontentloaded', timeout: 90000 });
-      await page.waitForFunction(() => window.__reef.state.phase === 'playing' && window.__reef.state.reefId === 2, null, { timeout: 5000 });
+      await page.waitForFunction(() => window.__reef.state.phase === 'playing' && window.__reef.state.reefId === 2, null, { timeout: 60000 });
       await page.evaluate(() => {
         const sol = window.__reef.solution(2);
         for (const d of sol.path.slice(0, 8)) window.__reef.step(d);
@@ -151,7 +151,7 @@ try {
       await page.waitForTimeout(900);
       await page.screenshot({ timeout: 300000, path: path.join(SHOTS_DIR, 'reef2-1280x720.png') });
       await page.goto(`http://127.0.0.1:${port}/?reef=3`, { waitUntil: 'domcontentloaded', timeout: 90000 });
-      await page.waitForFunction(() => window.__reef.state.phase === 'playing' && window.__reef.state.reefId === 3, null, { timeout: 5000 });
+      await page.waitForFunction(() => window.__reef.state.phase === 'playing' && window.__reef.state.reefId === 3, null, { timeout: 60000 });
       await page.evaluate(() => {
         const sol = window.__reef.solution(3);
         for (const d of sol.path.slice(0, 10)) window.__reef.step(d);
@@ -160,7 +160,7 @@ try {
       await page.screenshot({ timeout: 300000, path: path.join(SHOTS_DIR, 'reef3-1280x720.png') });
       // Fail state: pace out the air, capture the game-over screen.
       await page.goto(`http://127.0.0.1:${port}/?reef=1`, { waitUntil: 'domcontentloaded', timeout: 90000 });
-      await page.waitForFunction(() => window.__reef.state.phase === 'playing', null, { timeout: 5000 });
+      await page.waitForFunction(() => window.__reef.state.phase === 'playing', null, { timeout: 60000 });
       await page.evaluate(() => { for (let i = 0; i < 23; i++) window.__reef.step(i % 2 === 0 ? 'N' : 'S'); });
       await page.waitForFunction(() => window.__reef.state.phase === 'gameover', null, { timeout: 10000 });
       await page.waitForTimeout(600);

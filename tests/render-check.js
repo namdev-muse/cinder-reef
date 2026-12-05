@@ -1,9 +1,9 @@
-// Cinder Reef v0.1.0 — headless browser render check.
+// Cinder Reef v0.2.0 — headless browser render check.
 // Serves the game dir over local HTTP, loads it in a headless browser,
 // and asserts the M1 build by hook and by eye:
 //   - the menu renders over a LIVE demo (a demo diver steps the
 //     solver route behind the panels), with the version readable,
-//     no engine text, one clear primary Play action, and 3 reefs
+//     no engine text, one clear primary Play action, and 12 reefs
 //   - Play starts reef 1 with the HUD; real keyboard steps, real
 //     step-button taps and a real adjacent-cell click all step
 //   - named denied cues: stepping into basalt names the reason
@@ -157,14 +157,14 @@ try {
     const primaries = [...document.querySelectorAll('#menu button.primary')];
     return primaries.length === 1 && primaries[0].id === 'btn-play';
   }));
-  check('menu shows the game version (live version verifiable by eye)', /Cinder Reef v0\.1\.0/.test(menuText), menuText.slice(0, 200));
+  check('menu shows the game version (live version verifiable by eye)', /Cinder Reef v0\.2\.0/.test(menuText), menuText.slice(0, 200));
   check('no engine text on the player-facing menu', !/three\.js|webgl/i.test(menuText.replace(/needs WebGL/i, '')));
-  check('menu lists 3 reefs (M1)', await page.evaluate(() => window.__reef.reefs().length === 3));
-  check('hook reports version 0.1.0', await page.evaluate(() => window.__reef.version === '0.1.0'));
-  check('hook certifies pars 14/28/36', await page.evaluate(() => {
+  check('menu lists 12 reefs (M2)', await page.evaluate(() => window.__reef.reefs().length === 12));
+  check('hook reports version 0.2.0', await page.evaluate(() => window.__reef.version === '0.2.0'));
+  check('hook certifies pars 14/28/36/38/40/42/44/46/48/56/60/66', await page.evaluate(() => {
     const rs = window.__reef.reefs();
-    const want = [14, 28, 36];
-    return rs.length === 3 && rs.every((r, i) => r.parSteps === want[i]);
+    const want = [14, 28, 36, 38, 40, 42, 44, 46, 48, 56, 60, 66];
+    return rs.length === 12 && rs.every((r, i) => r.parSteps === want[i]);
   }));
   const demo1 = await page.evaluate(() => ({ info: window.__reef.info(), demoReef: window.__reef.state.demoReef }));
   check('live demo runs behind the menu (diver + pearls present)', demo1.info.total >= 1 && demo1.info.diver.x >= 0, JSON.stringify(demo1));
@@ -184,10 +184,10 @@ try {
   await page.click('#btn-reefs');
   await page.waitForFunction(() => !document.getElementById('reefs').classList.contains('hidden'), null, { timeout: 5000 });
   await page.waitForTimeout(800);
-  check('reef select shows 3 reef cards', await page.evaluate(() => document.querySelectorAll('#reef-grid .level-card').length === 3));
-  check('reef 1 unlocked, reefs 2-3 locked on a fresh save', await page.evaluate(() => {
+  check('reef select shows 12 reef cards', await page.evaluate(() => document.querySelectorAll('#reef-grid .level-card').length === 12));
+  check('reef 1 unlocked, reefs 2-12 locked on a fresh save', await page.evaluate(() => {
     const cards = [...document.querySelectorAll('#reef-grid .level-card')];
-    return cards.length === 3 && !cards[0].disabled && cards.slice(1).every((c) => c.disabled);
+    return cards.length === 12 && !cards[0].disabled && cards.slice(1).every((c) => c.disabled);
   }));
   await shot(page, 'reefs-1280x720.png');
   await page.click('#btn-reefs-back');
@@ -372,7 +372,7 @@ try {
   await page.waitForFunction(() => !document.getElementById('reefs').classList.contains('hidden'), null, { timeout: 5000 });
   check('?unlock=1 unlocks all reef cards', await page.evaluate(() => {
     const cards = [...document.querySelectorAll('#reef-grid .level-card')];
-    return cards.length === 3 && cards.every((c) => !c.disabled);
+    return cards.length === 12 && cards.every((c) => !c.disabled);
   }));
   await page.click('#btn-reefs-back');
   await page.waitForFunction(() => window.__reef.state.phase === 'menu', null, { timeout: 5000 });

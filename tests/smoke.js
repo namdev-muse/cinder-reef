@@ -1,4 +1,4 @@
-// Cinder Reef v0.1.0 — smoke tests for the pure sim (physics.js).
+// Cinder Reef v0.2.0 — smoke tests for the pure sim (physics.js).
 // Run: node tests/smoke.js
 import {
   VERSION, SAVE_KEY, REEFS, reefById, parseReef, createRun, startRun, step,
@@ -15,15 +15,15 @@ function check(name, cond, extra) {
 }
 
 console.log('smoke: Cinder Reef ' + VERSION);
-check('version is 0.1.0', VERSION === '0.1.0', VERSION);
+check('version is 0.2.0', VERSION === '0.2.0', VERSION);
 check('save key is cinder-reef-save-v1', SAVE_KEY === 'cinder-reef-save-v1', SAVE_KEY);
 
 // --- reef data sanity -----------------------------------------------------------
-check('3 reefs defined (M1)', REEFS.length === 3);
+check('12 reefs defined (M2)', REEFS.length === 12);
 check('solver pars strictly increasing (difficulty curve)',
   REEFS.every((r, i) => i === 0 || r.parSteps > REEFS[i - 1].parSteps),
   REEFS.map((r) => r.parSteps).join(','));
-check('pars are 14/28/36', REEFS.map((r) => r.parSteps).join(',') === '14,28,36',
+check('pars are 14/28/36/38/40/42/44/46/48/56/60/66', REEFS.map((r) => r.parSteps).join(',') === '14,28,36,38,40,42,44,46,48,56,60,66',
   REEFS.map((r) => r.parSteps).join(','));
 check('M1: depth systems seeded but off (pockets disabled, vents cold)',
   REEFS.every((r) => r.pocketsEnabled === false && r.ventSchedule === null));
