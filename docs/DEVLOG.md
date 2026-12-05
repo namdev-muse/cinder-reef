@@ -1,5 +1,9 @@
 # Cinder Reef — devlog
 
+## v0.2.0 — M2 reef craft (2026-12-05, live)
+
+Twelve reefs now, solver pars strictly increasing (14/28/36/38/40/42/44/46/48/56/60/66, budgets par+9). The nine new reefs each carry their own identity — chimney fields, a long vent crossing, dead-end alcoves, a silt maze, terraced stairs, a basalt spiral, pocket nooks, the black-smoker field, and the six-pearl Cinder Throne — and plant the M4 depth-system seeds (cold vent chimneys, sealed air-pocket nooks) while the stepping core stays clean. Bot gates hold on all 12: the solver clears each in exactly par; random-step (0/50), greedy nearest-pearl, spam-direction and no-input bots fail everywhere. Also fixed the M1 playtest note: pearl beds now sit on a coral-amber cell marker so the exact grid cell reads in the isometric view.
+
 ## v0.1.0 — M1 core (2026-12-05, live)
 
 First build of Cinder Reef, game #27 in the sprint chain (first 3D game of the next loop). Built locally by the Kilnkeeper finale run; repo `namdev-muse/cinder-reef` created, Pages deployed, and live FUN playtest passed at the first milestone run (2026-12-05): all 3 reefs cleared by hand with taps only (Reef 1: 22 steps, Score 1550, RANK A; Reef 2: 28 steps at par, Score 2450, RANK S; Reef 3: 44 steps, Score 2550, RANK A). Tap-only input confirmed playable. Playtest note for M2/M3: the isometric view makes a pearl's exact grid cell slightly ambiguous — add a cell highlight under pearl beds.
