@@ -2,7 +2,7 @@
 
 A 3D deep-sea vent-field pearl-diver puzzle built with Three.js. Step the diver one cell per tap across a basalt reef, gather every pearl, and return to the dive bell before your air runs out. Reading the reef is the skill.
 
-**Status: v0.1.0 — M1 core, built and verified locally. Not yet deployed** (the GitHub repo, Pages deploy and live playtest land at the first milestone run of the sprint). Local play: `npm run serve` (port 8956), then open the printed URL.
+**Status: v0.1.0 — M1 core, live and playtested FUN GO** (repo created, Pages deployed, all 3 reefs cleared by hand with taps only on the live site, 2026-12-05). Play live: https://namdev-muse.github.io/cinder-reef/ · Local play: `npm run serve` (port 8956), then open the printed URL.
 
 ![Cinder Reef menu — the demo diver at work behind the panels](docs/screenshots/menu-1280x720.png)
 
