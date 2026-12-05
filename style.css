@@ -1,4 +1,4 @@
-/* Cinder Reef v0.1.0 — riveted brass porthole UI kit.
+/* Cinder Reef v0.3.0 — riveted brass porthole UI kit.
    Custom-authored for this game (user 2026-12-03, no generic
    defaults): dark trench-teal plates with brass rims and rivet
    dots, engraved serif display type, pearl-white text, coral-amber
@@ -149,7 +149,18 @@ h1 {
 .hud-left, .hud-mid, .hud-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .hud-mid { margin: 0 auto; }
 #hud-reef { font-family: var(--display); letter-spacing: 0.06em; color: var(--brass-bright); }
-#hud-time, #hud-score { color: var(--muted); font-variant-numeric: tabular-nums; }
+#hud-time, #hud-score, .hud-steps { color: var(--muted); font-variant-numeric: tabular-nums; }
+.hud-air-bar {
+  display: inline-block; width: 110px; height: 10px; border-radius: 999px;
+  border: 2px solid var(--brass-dark); background: rgba(5, 26, 34, 0.85);
+  overflow: hidden; vertical-align: middle;
+}
+#hud-air-fill {
+  display: block; height: 100%; width: 100%;
+  background: linear-gradient(90deg, #3f8ea8, #9fd4de);
+  transition: width 0.18s ease;
+}
+#hud-air-fill.low { background: linear-gradient(90deg, #b23c1a, #e0684a); }
 /* The depth gauge: air is the biggest readout on screen. */
 .hud-air {
   font-family: var(--display); font-size: 1.9em; font-weight: bold;

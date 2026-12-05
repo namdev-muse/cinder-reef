@@ -1,4 +1,4 @@
-// Cinder Reef v0.2.2 — pure simulation core (no DOM, no Three.js).
+// Cinder Reef v0.3.0 — pure simulation core (no DOM, no Three.js).
 //
 // A 3D deep-sea vent-field pearl-diver puzzle. The ONE verb: STEP.
 // The diver steps one cell per tap (step buttons / WASD / arrow keys
@@ -37,7 +37,7 @@
 // The systems interact (M4): pocket routing changes arrival timing
 // at vents; vent timing changes which pearl order is affordable.
 
-export const VERSION = '0.2.2';
+export const VERSION = '0.3.0';
 export const SAVE_KEY = 'cinder-reef-save-v1';
 
 export const DIRS = [

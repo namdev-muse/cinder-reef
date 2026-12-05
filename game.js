@@ -1,4 +1,4 @@
-// Cinder Reef v0.2.2 — Three.js presentation layer.
+// Cinder Reef v0.3.0 — Three.js presentation layer (M3 feel & juice).
 // Pure sim lives in physics.js (no DOM, no Three.js). This file owns
 // rendering, input, audio, game feel and the screen stack.
 //
@@ -61,6 +61,12 @@ const state = {
   autoPath: [],
   selectedReef: 1,
   toastUntil: 0,
+  bumpT: 0, bumpDir: 0, // denied-step diver nudge (M3)
+  glintT: 0, glintPos: null, // gather glint ring (M3)
+  lowAirTick: 0, // low-air heartbeat timer (M3)
+  helmetTimer: 0, // continuous helmet bubble stream (M3)
+  ventTimer: 0, // vent idle wisp timer (M3)
+  bellFlare: 0, // bell lamp flare on surface (M3)
 };
 const fxCounts = {
   step: 0, gather: 0, pocket: 0, denied: 0, bell: 0, vent: 0,
@@ -127,15 +133,17 @@ function noiseBurst(dur, vol, freq, delay = 0) {
   src.start(t0);
 }
 const SFX = {
-  step() { noiseBurst(0.12, 0.12, 700); tone(180, 0.08, 'sine', 0.05, 120); },
-  gather() { tone(880, 0.18, 'sine', 0.2); tone(1318, 0.26, 'sine', 0.16, null, 0.06); noiseBurst(0.1, 0.06, 2400); },
-  pocket() { tone(440, 0.2, 'sine', 0.16, 660); noiseBurst(0.25, 0.1, 900); },
-  denied() { tone(110, 0.14, 'square', 0.14, 80); noiseBurst(0.08, 0.1, 300); },
-  bell() { tone(659, 0.4, 'sine', 0.14); tone(988, 0.3, 'sine', 0.08, null, 0.03); },
-  vent() { noiseBurst(0.5, 0.22, 500); tone(90, 0.4, 'sawtooth', 0.12, 60); },
-  clear() { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.4, 'sine', 0.16, null, i * 0.09)); tone(392, 0.7, 'triangle', 0.12, null, 0.05); },
-  fail() { tone(220, 0.5, 'sawtooth', 0.14, 70); noiseBurst(0.4, 0.12, 400); },
-  restart() { noiseBurst(0.18, 0.1, 1200); tone(330, 0.12, 'sine', 0.08, 440); },
+  step() { noiseBurst(0.12, 0.12, 700); tone(180, 0.08, 'sine', 0.05, 120); noiseBurst(0.06, 0.04, 1800, 0.02); },
+  gather() { tone(880, 0.18, 'sine', 0.22); tone(1318, 0.3, 'sine', 0.18, null, 0.06); tone(1760, 0.22, 'sine', 0.1, null, 0.12); noiseBurst(0.14, 0.08, 2800); },
+  pocket() { tone(440, 0.2, 'sine', 0.16, 660); noiseBurst(0.25, 0.1, 900); tone(660, 0.18, 'sine', 0.1, null, 0.08); },
+  denied() { tone(110, 0.14, 'square', 0.16, 80); noiseBurst(0.1, 0.12, 300); tone(85, 0.1, 'square', 0.08, 60, 0.03); },
+  bell() { tone(659, 0.5, 'sine', 0.16); tone(988, 0.4, 'sine', 0.1, null, 0.03); tone(1318, 0.3, 'sine', 0.06, null, 0.08); },
+  bellReady() { tone(784, 0.35, 'sine', 0.14); tone(1175, 0.3, 'sine', 0.1, null, 0.05); },
+  vent() { noiseBurst(0.6, 0.26, 500); tone(90, 0.5, 'sawtooth', 0.14, 50); noiseBurst(0.3, 0.1, 1200, 0.05); },
+  clear() { [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, 0.45, 'sine', 0.16, null, i * 0.09)); tone(392, 0.8, 'triangle', 0.12, null, 0.05); noiseBurst(0.4, 0.06, 2000, 0.1); },
+  fail() { tone(220, 0.6, 'sawtooth', 0.14, 60); noiseBurst(0.5, 0.12, 400); tone(110, 0.5, 'sine', 0.1, 55, 0.1); },
+  restart() { noiseBurst(0.22, 0.1, 1200); tone(330, 0.14, 'sine', 0.08, 440); tone(440, 0.12, 'sine', 0.06, null, 0.06); },
+  lowair() { tone(440, 0.08, 'sine', 0.1); tone(440, 0.08, 'sine', 0.08, null, 0.12); },
   ui() { tone(520, 0.07, 'sine', 0.08); },
 };
 function playSfx(name) {
@@ -149,12 +157,18 @@ const MUSIC_SCALE = [220, 261.6, 293.7, 329.6, 392, 440, 523.3];
 function musicTick() {
   if (!audioCtx || !musicOn) return;
   const gathered = state.run && !state.demo ? state.run.gatheredCount : 0;
+  const total = state.run && !state.demo ? state.run.reef.pearlStarts.length : 1;
   const voices = 1 + Math.min(2, gathered);
   const beat = musicBeat++;
   const root = MUSIC_SCALE[(beat >> 2) % 4];
   tone(root / 2, 1.6, 'triangle', 0.05);
   if (voices >= 2 && beat % 2 === 0) tone(root * 1.5, 0.8, 'sine', 0.045);
   if (voices >= 3) tone(MUSIC_SCALE[(beat * 3 + 2) % MUSIC_SCALE.length] * 2, 0.35, 'sine', 0.05);
+  // M3: when every pearl is gathered, add a bright bell-arp layer so
+  // the surface leg sounds different — progression you can hear.
+  if (gathered >= total && total > 0 && beat % 2 === 1) {
+    tone(MUSIC_SCALE[(beat + 4) % MUSIC_SCALE.length] * 3, 0.25, 'sine', 0.04);
+  }
   if (beat % 4 === 0) noiseBurst(0.3, 0.015, 600);
 }
 function startMusic() {
@@ -188,6 +202,8 @@ let diverParts = null;
 let pearlMeshes = [];
 let wallMeshes = [];
 let diverRing = null;
+let glintRing = null;
+let ventMeshes = [];
 let bellFadeMats = [];
 let bellLamp = null;
 let bellLight = null;
@@ -500,6 +516,15 @@ function buildReefView(reef) {
   diverRing.position.y = 0.03;
   diverRing.renderOrder = 2;
   reefGroup.add(diverRing);
+  // Gather glint ring (M3): expands from the pearl bed on gather.
+  glintRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.2, 0.34, 28),
+    new THREE.MeshBasicMaterial({ color: 0xfff3c9, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }),
+  );
+  glintRing.rotation.x = -Math.PI / 2;
+  glintRing.position.y = 0.06;
+  glintRing.renderOrder = 3;
+  reefGroup.add(glintRing);
 
   // Basalt walls.
   const wallMat = new THREE.MeshStandardMaterial({ map: basaltTex, roughness: 0.95 });
@@ -551,9 +576,11 @@ function buildReefView(reef) {
     pearlMeshes.push({ bed, pearl, marker, index: i });
   });
 
-  // Vent chimneys (cold in M1 — seeds for M4 eruptions).
+  // Vent chimneys (cold in M1 — seeds for M4 eruptions). M3: warm
+  // ember rim + idle wisp source so they read as chimneys, not rocks.
   const ventMat = new THREE.MeshStandardMaterial({ color: 0x1c1f23, roughness: 0.95 });
-  const ventRimMat = new THREE.MeshStandardMaterial({ color: 0x6e4a2f, roughness: 0.9 });
+  const ventRimMat = new THREE.MeshStandardMaterial({ color: 0x8a5a33, roughness: 0.85, emissive: 0x5a2e12, emissiveIntensity: 0.55 });
+  ventMeshes = [];
   for (const v of reef.vents) {
     const { wx, wz } = cellToWorld(reef, v.x, v.y);
     const chim = new THREE.Group();
@@ -564,8 +591,12 @@ function buildReefView(reef) {
     rim.rotation.x = Math.PI / 2;
     rim.position.y = 0.62;
     chim.add(rim);
+    const ember = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), new THREE.MeshStandardMaterial({ color: 0xe0684a, emissive: 0xb23c1a, emissiveIntensity: 1.1 }));
+    ember.position.y = 0.6;
+    chim.add(ember);
     chim.position.set(wx, 0, wz);
     reefGroup.add(chim);
+    ventMeshes.push({ group: chim, ember, wx, wz });
   }
 
   // Air pockets (inert seeds in M1): glassy domes on the sand.
@@ -631,15 +662,20 @@ function syncPearlVisuals() {
   }
   if (bellLamp) {
     const all = state.run.gatheredCount === state.run.reef.pearlStarts.length;
-    bellLamp.material.emissiveIntensity = all ? 3.2 : 1.2;
-    if (bellLight) bellLight.intensity = all ? 14 : 6;
+    const base = all ? 3.4 : 1.2;
+    bellLamp.material.emissiveIntensity = base + state.bellFlare * 3;
+    if (bellLight) bellLight.intensity = (all ? 15 : 6) + state.bellFlare * 18;
   }
 }
 
 function syncDiverVisual(snap = false) {
   if (!state.run || !diverGroup) return;
   const { wx, wz } = cellToWorld(state.run.reef, state.run.diver.x, state.run.diver.y);
-  diverVis.tx = wx; diverVis.tz = wz;
+  // M3: on the bell cell, stand the diver at the bell's rim so the
+  // helmet reads beside the dome instead of inside it at spawn.
+  const onBellCell = state.run.diver.x === state.run.reef.bell.x && state.run.diver.y === state.run.reef.bell.y;
+  diverVis.tx = wx + (onBellCell ? 0.28 : 0);
+  diverVis.tz = wz + (onBellCell ? 0.28 : 0);
   const dirAngle = [Math.PI, Math.PI / 2, 0, -Math.PI / 2][state.run.facing];
   diverVis.tangle = dirAngle;
   if (snap) {
@@ -664,7 +700,17 @@ function fireFx(kind, opts = {}) {
     $('hit-flash').style.opacity = String(spec.flash);
   }
   if (state.run && diverGroup) {
-    spawnBubbles(diverGroup.position.x, diverGroup.position.z, spec.particles, kind === 'clear' ? 1.2 : 0.35);
+    const spread = kind === 'clear' ? 1.4 : kind === 'vent' ? 0.9 : 0.35;
+    const up = kind === 'vent' ? 2.2 : kind === 'clear' ? 1.8 : 1.1;
+    spawnBubbles(diverGroup.position.x, diverGroup.position.z, spec.particles, spread, up);
+    // M3: gather bursts also spawn at the pearl bed for legibility.
+    if (kind === 'gather' && opts.pearlPos) {
+      spawnBubbles(opts.pearlPos.wx, opts.pearlPos.wz, 14, 0.5, 1.4);
+    }
+    if (kind === 'clear' && state.run) {
+      const bp = cellToWorld(state.run.reef, state.run.reef.bell.x, state.run.reef.bell.y);
+      spawnBubbles(bp.wx, bp.wz, 30, 0.8, 2.0);
+    }
   }
   if (opts.pop) showPop(opts.pop);
   playSfx(spec.sfx);
@@ -696,10 +742,15 @@ function feelInfo() {
     shakeSetting: (settings.shake ?? 100) / 100,
     flashEnabled: settings.flash !== false,
     bellLamp: bellLamp ? bellLamp.material.emissiveIntensity : 0,
+    bellFlare: state.bellFlare,
     snow: snowPoints ? snowPoints.geometry.attributes.position.count : 0,
     netPearls: diverParts ? diverParts.netPearls.filter((p) => p.visible).length : 0,
     fadedWalls: wallMeshes.filter((w) => w.mesh.material.opacity < 0.5).length,
     diverRing: !!diverRing,
+    glint: state.glintT > 0,
+    bump: state.bumpT > 0,
+    vents: ventMeshes.length,
+    lowAir: !!(state.run && !state.demo && state.run.air <= 5 && state.run.phase === 'playing'),
   };
 }
 
@@ -830,6 +881,7 @@ function resumeGame() {
 function onRunEnd() {
   const run = state.run;
   if (run.phase === 'won') {
+    state.bellFlare = 1;
     fireFx('clear', { pop: `+${run.score}` });
     const rank = rankFor(run);
     recordBest(save, run.reef.id, { score: run.score, steps: run.steps, rank, won: true });
@@ -866,6 +918,10 @@ function doStep(dirName) {
   const ok = simStep(run, dirName);
   if (!ok) {
     state.lastDenied = run.deniedReason;
+    // M3: diver bumps toward the blocked cell and back — the denial
+    // reads in the world, not only in text.
+    const d = DIR_BY_NAME[dirName];
+    if (d !== undefined) { state.bumpDir = d; state.bumpT = 0.22; }
     fireFx('denied');
     showToast(DENIED_TEXT[run.deniedReason] || 'That step is blocked.', 1600);
     updateHud();
@@ -876,10 +932,22 @@ function doStep(dirName) {
   syncDiverVisual();
   syncPearlVisuals();
   if (ev && ev.kind === 'gather') {
-    fireFx('gather', { pop: '+500 pearl' });
-    if (ev.allGathered) showToast('Every pearl gathered — the bell lamp is bright. Surface at the bell!', 2600);
+    const p = run.reef.pearlStarts[ev.pearl];
+    const pearlPos = p ? cellToWorld(run.reef, p.x, p.y) : null;
+    state.glintT = 0.45;
+    state.glintPos = pearlPos;
+    fireFx('gather', { pop: '+500 pearl', pearlPos });
+    if (ev.allGathered) {
+      playSfx('bellReady');
+      showToast('Every pearl gathered — the bell lamp is bright. Surface at the bell!', 2600);
+    }
   } else if (ev && ev.kind === 'pocket') {
     fireFx('pocket', { pop: `+${ev.pocketRefill} air` });
+  } else if (ev && ev.atBell && !ev.allGathered && run.phase === 'playing') {
+    // Stepping onto the bell without every pearl: named, free info.
+    fireFx('bell');
+    const left = run.reef.pearlStarts.length - run.gatheredCount;
+    showToast(`The bell waits — ${left} pearl${left === 1 ? '' : 's'} still on the reef.`, 1800);
   } else {
     fireFx('step');
   }
@@ -896,9 +964,16 @@ function updateHud() {
   const t = Math.floor(state.runTime);
   $('hud-time').textContent = `Time ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
   $('hud-score').textContent = `Score ${run.score}`;
+  $('hud-steps').textContent = `Steps ${run.steps} · par ${run.reef.parSteps}`;
   const airEl = $('hud-air');
   airEl.textContent = `AIR ${run.air}`;
   airEl.classList.toggle('low', run.air <= 5 && run.phase === 'playing');
+  const fill = $('hud-air-fill');
+  if (fill) {
+    const pct = Math.max(0, Math.min(100, (run.air / Math.max(1, run.reef.budget)) * 100));
+    fill.style.width = `${pct}%`;
+    fill.classList.toggle('low', run.air <= 5 && run.phase === 'playing');
+  }
   $('hud-pearls-count').textContent = `${run.gatheredCount}/${run.reef.pearlStarts.length}`;
   const pips = $('hud-pearls-pips');
   pips.innerHTML = '';
@@ -1198,7 +1273,7 @@ function loop(now) {
     }
   }
 
-  // Diver tween + bob.
+  // Diver tween + bob (+ M3 denied bump nudge).
   if (diverGroup) {
     const k = 1 - Math.pow(0.0001, dt); // fast ease-out
     diverVis.x += (diverVis.tx - diverVis.x) * Math.min(1, k * 1.6);
@@ -1208,8 +1283,59 @@ function loop(now) {
     while (da < -Math.PI) da += Math.PI * 2;
     diverVis.angle += da * Math.min(1, dt * 14);
     const bob = Math.sin(now / 620) * 0.03;
-    diverGroup.position.set(diverVis.x, bob, diverVis.z);
+    let bx = 0, bz = 0;
+    if (state.bumpT > 0) {
+      state.bumpT = Math.max(0, state.bumpT - rawDt);
+      const nudge = Math.sin((0.22 - state.bumpT) / 0.22 * Math.PI) * 0.16;
+      bx = DIRS[state.bumpDir].x * nudge;
+      bz = DIRS[state.bumpDir].y * nudge;
+    }
+    diverGroup.position.set(diverVis.x + bx, bob, diverVis.z + bz);
     diverGroup.rotation.y = diverVis.angle;
+    // M3: continuous helmet bubble stream — the diver breathes.
+    if (state.run && state.run.phase === 'playing') {
+      state.helmetTimer += dt;
+      if (state.helmetTimer > 0.5) {
+        state.helmetTimer = 0;
+        spawnBubbles(diverVis.x + 0.08, diverVis.z - 0.04, 2, 0.08, 0.7);
+      }
+    }
+  }
+  // M3: vent idle wisps — slow ember motes from each chimney.
+  if (ventMeshes.length && state.run && state.run.phase === 'playing') {
+    state.ventTimer += dt;
+    if (state.ventTimer > 0.35) {
+      state.ventTimer = 0;
+      for (const vm of ventMeshes) {
+        spawnBubbles(vm.wx, vm.wz, 1, 0.1, 0.55);
+        if (vm.ember) vm.ember.material.emissiveIntensity = 0.9 + Math.sin(now / 400 + vm.wx) * 0.4;
+      }
+    }
+  }
+  // M3: gather glint ring expands and fades.
+  if (glintRing) {
+    if (state.glintT > 0 && state.glintPos) {
+      state.glintT = Math.max(0, state.glintT - rawDt);
+      const p = 1 - state.glintT / 0.45;
+      const s = 0.5 + p * 2.2;
+      glintRing.scale.set(s, s, s);
+      glintRing.position.x = state.glintPos.wx;
+      glintRing.position.z = state.glintPos.wz;
+      glintRing.material.opacity = (1 - p) * 0.9;
+    } else {
+      glintRing.material.opacity = 0;
+    }
+  }
+  // M3: low-air heartbeat + bell flare decay.
+  if (state.run && !state.demo && state.phase === 'playing' && state.run.phase === 'playing' && state.run.air <= 5) {
+    state.lowAirTick += rawDt;
+    if (state.lowAirTick > 1.0) { state.lowAirTick = 0; playSfx('lowair'); }
+  } else {
+    state.lowAirTick = 0;
+  }
+  if (state.bellFlare > 0) {
+    state.bellFlare = Math.max(0, state.bellFlare - rawDt * 0.5);
+    syncPearlVisuals();
   }
 
   // Bubbles.
@@ -1242,6 +1368,7 @@ function loop(now) {
 
   // Wall cutaway: basalt between the camera and the diver fades so
   // single-cell corridors and the top row stay readable (Reef 12 fix).
+  // M3: faded walls also darken so their tops never read as floor.
   if (state.run && wallMeshes.length) {
     const dv = state.run.diver;
     for (const w of wallMeshes) {
@@ -1249,6 +1376,8 @@ function loop(now) {
       const target = hides ? 0.15 : 1;
       const m = w.mesh.material;
       m.opacity += (target - m.opacity) * Math.min(1, dt * 10);
+      const shade = 0.35 + m.opacity * 0.65;
+      m.color.setScalar(shade);
       w.mesh.castShadow = m.opacity > 0.5;
     }
     if (diverRing) {
