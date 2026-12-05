@@ -1,4 +1,4 @@
-// Cinder Reef v0.2.0 — headless browser render check.
+// Cinder Reef v0.2.1 — headless browser render check.
 // Serves the game dir over local HTTP, loads it in a headless browser,
 // and asserts the M1 build by hook and by eye:
 //   - the menu renders over a LIVE demo (a demo diver steps the
@@ -157,10 +157,10 @@ try {
     const primaries = [...document.querySelectorAll('#menu button.primary')];
     return primaries.length === 1 && primaries[0].id === 'btn-play';
   }));
-  check('menu shows the game version (live version verifiable by eye)', /Cinder Reef v0\.2\.0/.test(menuText), menuText.slice(0, 200));
+  check('menu shows the game version (live version verifiable by eye)', /Cinder Reef v0\.2\.1/.test(menuText), menuText.slice(0, 200));
   check('no engine text on the player-facing menu', !/three\.js|webgl/i.test(menuText.replace(/needs WebGL/i, '')));
   check('menu lists 12 reefs (M2)', await page.evaluate(() => window.__reef.reefs().length === 12));
-  check('hook reports version 0.2.0', await page.evaluate(() => window.__reef.version === '0.2.0'));
+  check('hook reports version 0.2.1', await page.evaluate(() => window.__reef.version === '0.2.1'));
   check('hook certifies pars 14/28/36/38/40/42/44/46/48/56/60/66', await page.evaluate(() => {
     const rs = window.__reef.reefs();
     const want = [14, 28, 36, 38, 40, 42, 44, 46, 48, 56, 60, 66];
