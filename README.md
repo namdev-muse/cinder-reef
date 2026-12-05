@@ -2,7 +2,7 @@
 
 A 3D deep-sea vent-field pearl-diver puzzle built with Three.js. Step the diver one cell per tap across a basalt reef, gather every pearl, and return to the dive bell before your air runs out. Reading the reef is the skill.
 
-**Status: v0.2.1 — M2 reef craft, live** (12 reefs, solver pars strictly increasing 14 → 66. Live spread playtest 2026-12-05: Reef 4 cleared by hand FUN GO; Reefs 9/12 not cleared in 3 attempts each — readability at scale, not solvability. v0.2.1 answers with lower basalt ridges, a steeper camera, and par+15 air on reefs 9–12; re-playtest owed). Play live: https://namdev-muse.github.io/cinder-reef/ · Local play: `npm run serve` (port 8956), then open the printed URL.
+**Status: v0.2.2 — M2 reef craft, live** (12 reefs, solver pars strictly increasing 14 → 66. Live spread playtest 2026-12-05: Reef 4 FUN GO; on v0.2.1 (lower basalt ridges, steeper camera, par+15 air on reefs 9–12) Reef 6 cleared at par FUN GO and Reef 9 cleared in two sessions FUN GO, but Reef 12 was not cleared in 3 attempts — its single-cell east column and top row read poorly in 3D (the solver certifies par 66, so readability, not solvability). v0.2.2 is the Reef 12 legibility pass: basalt between the camera and the diver fades out (wall cutaway), a brass ring marks the diver's own cell, floor grid lines make columns countable, the camera steepens further on large reefs, and the dive bell fades while the diver stands in it. Live re-playtest of Reef 12 is the M2 gate — held until it clears by hand). Play live: https://namdev-muse.github.io/cinder-reef/ · Local play: `npm run serve` (port 8956), then open the printed URL.
 
 ![Cinder Reef menu — the demo diver at work behind the panels](docs/screenshots/menu-1280x720.png)
 
@@ -69,10 +69,10 @@ npm run serve         # local server on port 8956
 
 - `?reef=N` jumps straight into reef N; `?unlock=1` unlocks all reefs.
 
-## Known limits (v0.2.1)
+## Known limits (v0.2.2)
 
 - Air pockets and vent eruptions are sim-tested but locked in the UI by design (M4 unlocks them); reefs 4–12 plant their seeds (cold chimneys, sealed pocket nooks).
-- Pearl beds now carry a coral-amber cell marker so the exact grid cell reads in the isometric view (M1 playtest fix).
+- Pearl beds carry a coral-amber cell marker so the exact grid cell reads in the isometric view (M1 playtest fix); v0.2.2 adds the diver cell ring, floor grid and wall cutaway for single-cell corridors.
 
 ## License
 

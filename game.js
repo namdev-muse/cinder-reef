@@ -1,4 +1,4 @@
-// Cinder Reef v0.2.1 — Three.js presentation layer.
+// Cinder Reef v0.2.2 — Three.js presentation layer.
 // Pure sim lives in physics.js (no DOM, no Three.js). This file owns
 // rendering, input, audio, game feel and the screen stack.
 //
@@ -186,6 +186,9 @@ let reefGroup = null;
 let diverGroup = null;
 let diverParts = null;
 let pearlMeshes = [];
+let wallMeshes = [];
+let diverRing = null;
+let bellFadeMats = [];
 let bellLamp = null;
 let bellLight = null;
 let snowPoints = null;
@@ -350,7 +353,8 @@ function fitCamera() {
   const span = Math.max(reef.cols, reef.rows);
   const aspect = window.innerWidth / Math.max(1, window.innerHeight);
   const dist = span * (aspect < 1 ? 2.05 : 1.42);
-  camBase.set(0, dist * 1.12, dist * 0.66); // steeper isometric: less occlusion on big reefs (M2 playtest fix)
+  const steep = span >= 15 ? { y: 1.3, z: 0.54 } : { y: 1.12, z: 0.66 };
+  camBase.set(0, dist * steep.y, dist * steep.z); // steeper isometric: less occlusion on big reefs (M2 playtest fix)
   // In the menu the demo reef sits right of the panel so the live
   // scene reads beside it, never hidden behind it.
   const menuOffset = state.demo && aspect >= 1 ? -span * 0.42 : 0;
@@ -473,16 +477,43 @@ function buildReefView(reef) {
   outer.receiveShadow = true;
   reefGroup.add(outer);
 
+  // Floor grid lines: cell edges read at a glance so corridors and
+  // columns can be counted in the isometric view (Reef 12 fix).
+  {
+    const pts = [];
+    const hw = reef.cols / 2, hh = reef.rows / 2;
+    for (let gx = 0; gx <= reef.cols; gx++) pts.push(-hw + gx, 0.015, -hh, -hw + gx, 0.015, hh);
+    for (let gz = 0; gz <= reef.rows; gz++) pts.push(-hw, 0.015, -hh + gz, hw, 0.015, -hh + gz);
+    const gg = new THREE.BufferGeometry();
+    gg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+    const grid = new THREE.LineSegments(gg, new THREE.LineBasicMaterial({ color: 0x14181a, transparent: true, opacity: 0.35 }));
+    reefGroup.add(grid);
+  }
+
+  // Diver locator ring: marks the diver's own cell (where things ARE,
+  // never where to go) so the diver reads inside single-cell slots.
+  diverRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.3, 0.44, 28),
+    new THREE.MeshBasicMaterial({ color: 0xe8b45a, transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false }),
+  );
+  diverRing.rotation.x = -Math.PI / 2;
+  diverRing.position.y = 0.03;
+  diverRing.renderOrder = 2;
+  reefGroup.add(diverRing);
+
   // Basalt walls.
   const wallMat = new THREE.MeshStandardMaterial({ map: basaltTex, roughness: 0.95 });
   const wallGeo = new THREE.BoxGeometry(0.98, 1, 0.98);
+  wallMeshes = [];
   const rng = mulberry32(reef.id * 31 + 7);
   for (let y = 0; y < reef.rows; y++) {
     for (let x = 0; x < reef.cols; x++) {
       if (!reef.walls[y][x]) continue;
       const { wx, wz } = cellToWorld(reef, x, y);
       const h = 0.42 + rng() * 0.2; // low ridges: corridors behind stay readable (M2 playtest fix)
-      const wall = new THREE.Mesh(wallGeo, wallMat);
+      const wall = new THREE.Mesh(wallGeo, wallMat.clone());
+      wall.material.transparent = true;
+      wallMeshes.push({ mesh: wall, x, y });
       wall.scale.y = h;
       wall.position.set(wx, h / 2, wz);
       wall.castShadow = true; wall.receiveShadow = true;
@@ -549,7 +580,8 @@ function buildReefView(reef) {
   // Dive bell at the bell cell: brass dome, lamp, cable.
   const bellPos = cellToWorld(reef, reef.bell.x, reef.bell.y);
   const bellGroup = new THREE.Group();
-  const brass = new THREE.MeshStandardMaterial({ color: 0xb08d57, metalness: 0.85, roughness: 0.35 });
+  const brass = new THREE.MeshStandardMaterial({ color: 0xb08d57, metalness: 0.85, roughness: 0.35, transparent: true });
+  bellFadeMats = [brass];
   const dome = new THREE.Mesh(new THREE.SphereGeometry(0.42, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), brass);
   dome.position.y = 0.34; dome.castShadow = true;
   bellGroup.add(dome);
@@ -666,6 +698,8 @@ function feelInfo() {
     bellLamp: bellLamp ? bellLamp.material.emissiveIntensity : 0,
     snow: snowPoints ? snowPoints.geometry.attributes.position.count : 0,
     netPearls: diverParts ? diverParts.netPearls.filter((p) => p.visible).length : 0,
+    fadedWalls: wallMeshes.filter((w) => w.mesh.material.opacity < 0.5).length,
+    diverRing: !!diverRing,
   };
 }
 
@@ -1203,6 +1237,28 @@ function loop(now) {
     const pulse = 0.85 + Math.sin(now / 480) * 0.25;
     for (const pm of pearlMeshes) {
       if (pm.pearl.visible) pm.pearl.material.emissiveIntensity = pulse;
+    }
+  }
+
+  // Wall cutaway: basalt between the camera and the diver fades so
+  // single-cell corridors and the top row stay readable (Reef 12 fix).
+  if (state.run && wallMeshes.length) {
+    const dv = state.run.diver;
+    for (const w of wallMeshes) {
+      const hides = w.y > dv.y && w.y - dv.y <= 2 && Math.abs(w.x - dv.x) <= 1;
+      const target = hides ? 0.15 : 1;
+      const m = w.mesh.material;
+      m.opacity += (target - m.opacity) * Math.min(1, dt * 10);
+      w.mesh.castShadow = m.opacity > 0.5;
+    }
+    if (diverRing) {
+      diverRing.position.x = diverVis.x;
+      diverRing.position.z = diverVis.z;
+      diverRing.material.opacity = 0.6 + Math.sin(now / 320) * 0.2;
+    }
+    if (bellFadeMats.length) {
+      const onBell = dv.x === state.run.reef.bell.x && dv.y === state.run.reef.bell.y;
+      for (const m of bellFadeMats) m.opacity = onBell ? 0.35 : 1;
     }
   }
 
