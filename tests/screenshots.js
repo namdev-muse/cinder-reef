@@ -1,4 +1,4 @@
-// Cinder Reef v0.2.1 — size sweep screenshots.
+// Cinder Reef v0.2.2 — size sweep screenshots.
 // Serves the game dir over local HTTP and captures the menu + gameplay
 // at 1280x720, 2560x1080 and 1080x2340 (portrait), plus reef 2,
 // reef 3 and a fail state at 1280x720 (active-play evidence).

@@ -1,4 +1,4 @@
-// Cinder Reef v0.2.1 — bot harness (anti-slop gates).
+// Cinder Reef v0.2.2 — bot harness (anti-slop gates).
 // Run: node tests/bot.js
 //
 // Gates:

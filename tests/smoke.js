@@ -1,4 +1,4 @@
-// Cinder Reef v0.2.1 — smoke tests for the pure sim (physics.js).
+// Cinder Reef v0.2.2 — smoke tests for the pure sim (physics.js).
 // Run: node tests/smoke.js
 import {
   VERSION, SAVE_KEY, REEFS, reefById, parseReef, createRun, startRun, step,
@@ -15,7 +15,7 @@ function check(name, cond, extra) {
 }
 
 console.log('smoke: Cinder Reef ' + VERSION);
-check('version is 0.2.1', VERSION === '0.2.1', VERSION);
+check('version is 0.2.2', VERSION === '0.2.2', VERSION);
 check('save key is cinder-reef-save-v1', SAVE_KEY === 'cinder-reef-save-v1', SAVE_KEY);
 
 // --- reef data sanity -----------------------------------------------------------
